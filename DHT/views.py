@@ -4,6 +4,9 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+import paho.mqtt.client as mqtt
 
 from .forms import MesureTestForm, SeuilForm
 from .models import Dht11, Seuil
@@ -298,3 +301,49 @@ def modifier_seuils(request):
             },
         ],
     })
+@require_POST
+def controler_led(request):
+    commande = request.POST.get('commande')
+
+    if commande not in ('ON', 'OFF'):
+        return JsonResponse({
+            'success': False,
+            'message': 'Commande invalide.'
+        }, status=400)
+
+    client = mqtt.Client(
+        callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
+        client_id="django_led_controller"
+    )
+
+    try:
+        client.connect("127.0.0.1", 1883, 60)
+        client.loop_start()
+
+        resultat = client.publish(
+            "devices/esp8266-001/cmd/led",
+            commande,
+            qos=1
+        )
+
+        resultat.wait_for_publish(timeout=5)
+
+        if not resultat.is_published():
+            raise TimeoutError("La publication MQTT a expiré.")
+
+        client.disconnect()
+        client.loop_stop()
+
+        return JsonResponse({
+            'success': True,
+            'message': f'Commande LED {commande} envoyée avec succès.'
+        })
+
+    except Exception as erreur:
+        client.disconnect()
+        client.loop_stop()
+
+        return JsonResponse({
+            'success': False,
+            'message': f'Erreur MQTT : {str(erreur)}'
+        }, status=500)
