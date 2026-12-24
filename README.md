@@ -22,7 +22,7 @@ python manage.py creer_operateurs      # op1, op2, op3 (mot de passe : operateur
 python manage.py tester_notifications  # vérifie Gmail + Telegram
 python manage.py runserver 0.0.0.0:8000
 ```
-
+Gestion des incidents : escalade automatique vers les opérateurs 1, 2 et 3.
 ## Pages
 | URL | Rôle |
 |---|---|
