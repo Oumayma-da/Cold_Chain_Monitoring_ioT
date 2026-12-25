@@ -12,6 +12,8 @@ urlpatterns = [
     path("api/derniere/", api.derniere_mesure, name='api_derniere'),
     path("api/mesures/", api.mesures, name='api_mesures'),
 
+    path("api/prediction/", api.prediction, name='api_prediction'),
+
     # Pages
     path('', RedirectView.as_view(pattern_name='dashboard', permanent=False)),
     path('dashboard/', views.dashboard, name='dashboard'),

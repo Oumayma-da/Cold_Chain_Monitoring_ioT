@@ -10,6 +10,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from .models import Dht11, Seuil
+from .prediction import predire
 from .serializers import DHT11serialize
 
 
@@ -121,3 +122,12 @@ def mesures(request):
         },
         'points': points,
     })
+
+
+# ---------------------------------------------------------
+#  Prédiction à +15 min et alerte préventive
+#  GET /api/prediction/
+# ---------------------------------------------------------
+@api_view(['GET'])
+def prediction(request):
+    return Response(predire())

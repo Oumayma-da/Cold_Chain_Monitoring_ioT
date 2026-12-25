@@ -26,3 +26,16 @@ python manage.py runserver 0.0.0.0:8000
 | `/test/inserer/` | Insérer une mesure de test (admin) |
 | `/parametres/seuils/` | Modifier les seuils (admin) |
 | `/api/post` | Réception des mesures de l'ESP |
+
+## Prédiction du TP Cold Chain (+15 min)
+```bash
+pip install -r requirements-ml.txt
+python manage.py migrate
+python manage.py entrainer_modele
+python manage.py test DHT
+python manage.py demo_prediction    # facultatif : écrit 16 mesures de test
+```
+- Random Forest du TP, 9 entrées, limites 2 et 8 °C.
+- `/api/post` attend en plus : `temp_ambiante`, `porte`, `compresseur`, `courant`.
+- Une mesure par minute est nécessaire (retards de 5, 10 et 15 minutes).
+- La prédiction ne remplace jamais la surveillance des mesures réelles.

@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator
 from django.db import models
 
 
@@ -7,6 +8,15 @@ class Dht11(models.Model):
     temp = models.FloatField(null=True)
     hum = models.FloatField(null=True)
     dt = models.DateTimeField(auto_now_add=True, null=True)
+
+    # Variables du TP (facultatives : envoyées seulement si le montage les mesure)
+    temp_ambiante = models.FloatField("Température ambiante", null=True, blank=True)
+    porte = models.PositiveSmallIntegerField(
+        "Porte (1 = ouverte)", null=True, blank=True, validators=[MaxValueValidator(1)])
+    compresseur = models.PositiveSmallIntegerField(
+        "Compresseur (1 = actif)", null=True, blank=True, validators=[MaxValueValidator(1)])
+    courant = models.PositiveSmallIntegerField(
+        "Courant (1 = présent)", null=True, blank=True, validators=[MaxValueValidator(1)])
 
     # Texte affiché dans l'admin (au lieu de "Dht11 object (2)")
     def __str__(self):

@@ -157,6 +157,12 @@
 
     .carte:hover .voir .fleche { transform: translateX(4px); }
     .fleche { transition: transform .2s; }
+
+    /* ---- Prédiction à +15 min ---- */
+    .prediction { margin-top: 24px; margin-bottom: 0; border-left: 6px solid var(--bordure); }
+    .prediction.normal     { border-left-color: var(--normal); }
+    .prediction.preventive { border-left-color: var(--attention); }
+    .prediction.incident   { border-left-color: var(--critique); }
 {% endblock %}
 
 {% block contenu %}
@@ -213,6 +219,15 @@
                 <div class="voir"><span>Voir le graphique</span><span class="fleche">→</span></div>
             </a>
         </div>
+    </div>
+
+    <!-- Prédiction à +15 min -->
+    <div class="bandeau prediction" id="prediction">
+        <div>
+            <strong id="pred-message">Prédiction…</strong>
+            <div class="derniere" id="pred-detail"></div>
+        </div>
+        <div class="derniere">Dans 15 min : <strong id="pred-valeur">--</strong></div>
     </div>
 {% endblock %}
 
@@ -322,7 +337,27 @@
         }
     }
 
+    // ---------- Prédiction et alerte préventive ----------
+    async function chargerPrediction() {
+        const bloc = document.getElementById('prediction');
+        let p;
+        try {
+            const reponse = await fetch("{% url 'api_prediction' %}");
+            if (!reponse.ok) throw new Error(reponse.status);
+            p = await reponse.json();
+        } catch (erreur) {
+            p = { etat: 'indisponible', message: 'Prédiction indisponible', detail: '', prevue: null };
+        }
+        bloc.className = 'bandeau prediction ' + p.etat;
+        document.getElementById('pred-message').textContent = p.message;
+        document.getElementById('pred-detail').textContent = p.detail;
+        document.getElementById('pred-valeur').textContent =
+            p.prevue === null ? '--' : p.prevue.toFixed(2) + ' °C';
+    }
+
     // ---------- Démarrage ----------
+    chargerPrediction();
+    setInterval(chargerPrediction, CONFIG.rafraichissement * 1000);
     construireJauge('temp');
     construireJauge('hum');
     chargerDerniereMesure();

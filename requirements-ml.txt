@@ -1,0 +1,5 @@
+# En plus de requirements.txt : bibliothèques du TP
+pandas
+numpy
+scikit-learn
+joblib

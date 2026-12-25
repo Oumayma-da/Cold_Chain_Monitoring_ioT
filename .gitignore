@@ -19,3 +19,6 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Modele entraine (se recree avec entrainer_modele)
+DHT/ml/modele_tp.joblib
