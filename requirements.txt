@@ -6,3 +6,13 @@ tzdata==2026.6
 python-dotenv==1.2.3
 reportlab==5.0.1
 pyTelegramBotAPI==4.37.1
+# En plus de requirements.txt : bibliothèques du TP
+pandas
+numpy
+scikit-learn
+joblib
+asgiref==3.13.0
+Django==5.2.18
+djangorestframework==3.18.3
+sqlparse==0.6.0
+tzdata==2026.6

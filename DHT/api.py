@@ -12,6 +12,7 @@ from rest_framework.response import Response
 
 from .incidents import incident_en_cours, traiter_mesure
 from .models import Dht11, Seuil
+from .prediction import predire
 from .serializers import DHT11serialize
 
 logger = logging.getLogger(__name__)
@@ -180,3 +181,12 @@ def export_mesures_csv(request):
         dt = timezone.localtime(m.dt)
         ecrivain.writerow([dt.strftime('%d/%m/%Y'), dt.strftime('%H:%M:%S'), nombre_fr(m.temp), nombre_fr(m.hum)])
     return reponse
+
+
+# ---------------------------------------------------------
+#  Prédiction à +15 min et alerte préventive
+#  GET /api/prediction/
+# ---------------------------------------------------------
+@api_view(['GET'])
+def prediction(request):
+    return Response(predire())

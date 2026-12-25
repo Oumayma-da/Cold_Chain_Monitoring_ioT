@@ -18,6 +18,8 @@ urlpatterns = [
     # Contrôle LED
     path("api/led/", views.controler_led, name="controler_led"),
 
+    path("api/prediction/", api.prediction, name='api_prediction'),
+
     # Pages
     path('', RedirectView.as_view(
         pattern_name='dashboard',
