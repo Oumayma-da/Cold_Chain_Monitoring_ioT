@@ -20,6 +20,7 @@ python manage.py migrate
 python manage.py createsuperuser
 python manage.py creer_operateurs      # op1, op2, op3 (mot de passe : operateur123)
 python manage.py tester_notifications  # vérifie Gmail + Telegram
+python manage.py entrainer_modele      # crée le modèle de prédiction
 python manage.py runserver 0.0.0.0:8000
 ```
 Gestion des incidents : escalade automatique vers les opérateurs 1, 2 et 3.
@@ -38,13 +39,45 @@ Gestion des incidents : escalade automatique vers les opérateurs 1, 2 et 3.
 
 ## Prédiction du TP Cold Chain (+15 min)
 ```bash
-pip install -r requirements-ml.txt
 python manage.py migrate
 python manage.py entrainer_modele
 python manage.py test DHT
 python manage.py demo_prediction    # facultatif : écrit 16 mesures de test
 ```
 - Random Forest du TP, 9 entrées, limites 2 et 8 °C.
-- `/api/post` attend en plus : `temp_ambiante`, `porte`, `compresseur`, `courant`.
+- `/api/post` et le message MQTT acceptent en plus : `temp_ambiante`, `porte`, `compresseur`, `courant`.
 - Une mesure par minute est nécessaire (retards de 5, 10 et 15 minutes).
 - La prédiction ne remplace jamais la surveillance des mesures réelles.
+- Sans ces 4 variables (un DHT11 seul ne les mesure pas), le tableau de bord affiche « Indisponible » avec la raison.
+
+## Capteur en MQTT
+```
+DHT11 → ESP8266 → Mosquitto (topic sensors/esp8266-001/dht11) → mqtt_subscriber → base + incidents → site
+```
+```bash
+python manage.py mqtt_subscriber              # terminal 2 : à laisser tourner à côté du site
+python manage.py simuler_capteur --temp 11    # terminal 3 : une mesure de test, sans la carte
+```
+Message : `{"temperature": 5.2, "humidity": 45}`. Programme de la carte : `esp8266/capteur_mqtt/`.
+
+## Où modifier quoi ?
+| Je veux changer… | Je vais dans… |
+|---|---|
+| Les tables de la base | `DHT/models.py`, puis `makemigrations` et `migrate` |
+| Les adresses (URL) | `DHT/urls.py` |
+| Le contenu d'une page (données) | `DHT/views.py` |
+| L'apparence d'une page | `DHT/templates/DHT/` (`base.html` = menu et couleurs) |
+| Les données JSON, l'export CSV | `DHT/api.py` |
+| Les seuils min / max | Page **Seuils** du site (valeurs par défaut : `SEUILS` dans `projet/settings.py`) |
+| Quand Op1, Op2, Op3 sont alertés | `ESCALADE` dans `projet/settings.py` |
+| Les règles d'incident, le texte des alertes | `DHT/incidents.py` |
+| L'envoi Gmail / Telegram | `DHT/notifications.py` |
+| La fiche PDF | `DHT/pdf.py` |
+| Les formulaires | `DHT/forms.py` |
+| L'interface admin | `DHT/admin.py` |
+| La réception MQTT | `DHT/management/commands/mqtt_subscriber.py` |
+| Le broker, le topic | Bloc MQTT de `projet/settings.py` + `.env` |
+| La prédiction (calcul, messages) | `DHT/prediction.py` |
+| L'entraînement du modèle | `DHT/management/commands/entrainer_modele.py` + `DHT/ml/cold_chain.csv` |
+| La broche, le Wi-Fi, l'intervalle d'envoi | `esp8266/capteur_mqtt/` |
+| Les mots de passe | `.env` (jamais sur GitHub) |

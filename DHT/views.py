@@ -1,15 +1,11 @@
-
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
-
-import paho.mqtt.client as mqtt
 
 from .forms import (
     ClotureForm,
@@ -473,59 +469,3 @@ def export_fiche_pdf(request, pk):
     )
 
     return reponse
-
-
-# =========================================================
-# Contrôle de la LED via MQTT
-# =========================================================
-
-@require_POST
-def controler_led(request):
-    commande = request.POST.get('commande')
-
-    if commande not in ('ON', 'OFF'):
-        return JsonResponse({
-            'success': False,
-            'message': 'Commande invalide.',
-        }, status=400)
-
-    client = mqtt.Client(
-        callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
-        client_id="django_led_controller",
-    )
-
-    try:
-        client.connect("127.0.0.1", 1883, 60)
-        client.loop_start()
-
-        resultat = client.publish(
-            "devices/esp8266-001/cmd/led",
-            commande,
-            qos=1,
-        )
-
-        resultat.wait_for_publish(timeout=5)
-
-        if not resultat.is_published():
-            raise TimeoutError(
-                "La publication MQTT a expiré."
-            )
-
-        return JsonResponse({
-            'success': True,
-            'message': f'Commande LED {commande} envoyée avec succès.',
-        })
-
-    except Exception as erreur:
-        return JsonResponse({
-            'success': False,
-            'message': f'Erreur MQTT : {str(erreur)}',
-        }, status=500)
-
-    finally:
-        try:
-            client.disconnect()
-        except Exception:
-            pass
-
-        client.loop_stop()

@@ -197,3 +197,14 @@ else:
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 # Chat utilisé si un opérateur n'a pas encore son propre chat ID
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+
+
+# =========================================================
+#  MQTT : réception des mesures de l'ESP8266
+#  (l'adresse et le mot de passe du broker sont dans le fichier .env)
+# =========================================================
+MQTT_BROKER = os.environ.get("MQTT_BROKER", "127.0.0.1")
+MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
+MQTT_TOPIC = os.environ.get("MQTT_TOPIC", "sensors/esp8266-001/dht11")
+MQTT_USER = os.environ.get("MQTT_USER", "")
+MQTT_PASSWORD = os.environ.get("MQTT_PASSWORD", "")

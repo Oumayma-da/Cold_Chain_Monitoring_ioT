@@ -1,4 +1,3 @@
-
 from django.contrib.auth import views as auth_views
 from django.urls import path
 from django.views.generic import RedirectView
@@ -15,9 +14,7 @@ urlpatterns = [
     # Export CSV
     path("export/mesures.csv", api.export_mesures_csv, name='export_mesures_csv'),
 
-    # Contrôle LED
-    path("api/led/", views.controler_led, name="controler_led"),
-
+    # Prédiction à +15 min
     path("api/prediction/", api.prediction, name='api_prediction'),
 
     # Pages

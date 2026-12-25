@@ -22,3 +22,6 @@ Thumbs.db
 
 # Modele entraine (se recree avec entrainer_modele)
 DHT/ml/modele_tp.joblib
+
+# Mots de passe de la carte
+esp8266/capteur_mqtt/secrets.h

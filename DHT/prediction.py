@@ -17,6 +17,22 @@ features = ["Temperature", "Humidity", "Ambient_Temp",
 CHAMPS = {"Temperature": "temp", "Humidity": "hum", "Ambient_Temp": "temp_ambiante",
           "Door_Status": "porte", "Compressor": "compresseur", "Power_Status": "courant"}
 
+# Noms affichés sur le tableau de bord quand une variable manque
+NOMS = {"Temperature": "température", "Humidity": "humidité",
+        "Ambient_Temp": "température ambiante", "Door_Status": "porte",
+        "Compressor": "compresseur", "Power_Status": "courant"}
+
+
+def texte_manquantes(manquantes):
+    """Phrase claire : ce que le capteur ne mesure pas + l'historique absent."""
+    phrases = []
+    capteurs = [NOMS[nom] for nom in manquantes if nom in NOMS]
+    if capteurs:
+        phrases.append("Non mesuré par le capteur : " + ", ".join(capteurs) + ".")
+    if len(capteurs) < len(manquantes):
+        phrases.append("Il faut aussi une mesure par minute pendant 15 minutes.")
+    return " ".join(phrases)
+
 
 def message_alerte(t, p):
     """Règle d'alerte du TP (limites 2 et 8 °C)."""
@@ -60,7 +76,7 @@ def predire():
     manquantes = [nom for nom in features if valeurs[nom] is None]
     p = None
     if manquantes:
-        r['detail'] = 'Variables manquantes : ' + ', '.join(manquantes)
+        r['detail'] = texte_manquantes(manquantes)
     elif not FICHIER_MODELE.exists():
         r['detail'] = 'Modèle non entraîné (python manage.py entrainer_modele).'
     else:

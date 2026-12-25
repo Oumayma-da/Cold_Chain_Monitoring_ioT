@@ -3,321 +3,180 @@
 {% block titre %}Tableau de bord IoT{% endblock %}
 
 {% block style %}
-/* ================= BANDEAU ÉTAT DU CAPTEUR ================= */
-.bandeau {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    background: var(--surface);
-    border-radius: 16px;
-    padding: 14px 20px;
-    margin-bottom: 24px;
-    box-shadow: var(--ombre);
-}
+    /* ================= BANDEAU ÉTAT DU CAPTEUR ================= */
+    .bandeau {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        background: var(--surface);
+        border-radius: 16px;
+        padding: 14px 20px;
+        margin-bottom: 24px;
+        box-shadow: var(--ombre);
+    }
 
-.capteur {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 600;
-}
+    .capteur { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 
-.voyant {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--texte-3);
-}
+    .voyant {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--texte-3);
+    }
 
-.voyant.en-ligne {
-    background: var(--normal);
-    animation: pulse 2s infinite;
-}
+    .voyant.en-ligne {
+        background: var(--normal);
+        animation: pulse 2s infinite;
+    }
 
-.voyant.hors-ligne {
-    background: var(--critique);
-}
+    .voyant.hors-ligne { background: var(--critique); }
 
-@keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(12,163,12,.45); }
-    70% { box-shadow: 0 0 0 10px rgba(12,163,12,0); }
-    100% { box-shadow: 0 0 0 0 rgba(12,163,12,0); }
-}
+    @keyframes pulse {
+        0%   { box-shadow: 0 0 0 0 rgba(12, 163, 12, .45); }
+        70%  { box-shadow: 0 0 0 10px rgba(12, 163, 12, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(12, 163, 12, 0); }
+    }
 
-.derniere {
-    color: var(--texte-2);
-    font-size: 15px;
-}
+    .derniere { color: var(--texte-2); font-size: 15px; }
+    .derniere strong { color: var(--texte); font-weight: 600; }
 
-.derniere strong {
-    color: var(--texte);
-    font-weight: 600;
-}
+    /* ================= BANDEAU INCIDENT EN COURS ================= */
+    .alerte-incident {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: #fbe4e4;
+        color: #a32424;
+        border: 2px solid #f0b3b3;
+        border-radius: 16px;
+        padding: 14px 20px;
+        margin-bottom: 24px;
+        font-weight: 600;
+    }
+    .alerte-incident a { background: #a32424; color: white; padding: 8px 16px; border-radius: 10px; }
 
-/* ================= BANDEAU INCIDENT ================= */
-.alerte-incident {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    background: #fbe4e4;
-    color: #a32424;
-    border: 2px solid #f0b3b3;
-    border-radius: 16px;
-    padding: 14px 20px;
-    margin-bottom: 24px;
-    font-weight: 600;
-}
+    /* ================= CARTES ================= */
+    .cartes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 24px;
+    }
 
-.alerte-incident a {
-    background: #a32424;
-    color: white;
-    padding: 8px 16px;
-    border-radius: 10px;
-}
+    .carte {
+        position: relative;
+        display: block;
+        background: var(--surface);
+        border-radius: var(--rayon);
+        padding: 26px 28px 22px;
+        box-shadow: var(--ombre);
+        overflow: hidden;
+        transition: transform .2s, box-shadow .2s;
+        border-top: 5px solid var(--bordure);
+    }
 
-/* ================= CARTES ================= */
-.cartes {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 24px;
-}
+    .carte:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 2px 4px rgba(20, 22, 28, .05), 0 16px 36px rgba(20, 22, 28, .10);
+    }
 
-.carte {
-    position: relative;
-    display: block;
-    background: var(--surface);
-    border-radius: var(--rayon);
-    padding: 26px 28px 22px;
-    box-shadow: var(--ombre);
-    overflow: hidden;
-    transition: transform .2s, box-shadow .2s;
-    border-top: 5px solid var(--bordure);
-}
+    .carte.normal    { border-top-color: var(--normal); }
+    .carte.critique  { border-top-color: var(--critique); }
 
-.carte:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 2px 4px rgba(20,22,28,.05),
-                0 16px 36px rgba(20,22,28,.10);
-}
+    .carte-haut {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
 
-.carte.normal {
-    border-top-color: var(--normal);
-}
+    .carte-nom { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; }
 
-.carte.attention {
-    border-top-color: var(--attention);
-}
+    .icone {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+    }
 
-.carte.critique {
-    border-top-color: var(--critique);
-}
+    .carte.temp .icone { background: var(--temp-clair); color: var(--temp); }
+    .carte.hum  .icone { background: var(--hum-clair);  color: var(--hum); }
 
-.carte-haut {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
+    .valeur {
+        margin: 22px 0 6px;
+        font-size: 64px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -1.5px;
+        font-variant-numeric: tabular-nums;
+    }
 
-.carte-nom {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 18px;
-    font-weight: 600;
-}
+    .valeur .unite { font-size: 26px; font-weight: 500; color: var(--texte-3); margin-left: 4px; letter-spacing: 0; }
 
-.icone {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    display: grid;
-    place-items: center;
-}
+    .valeur.flash { animation: flash .8s; }
+    @keyframes flash { 0% { opacity: .25; } 100% { opacity: 1; } }
 
-.carte.temp .icone {
-    background: var(--temp-clair);
-    color: var(--temp);
-}
+    .plage { color: var(--texte-2); font-size: 14px; margin-bottom: 20px; }
 
-.carte.hum .icone {
-    background: var(--hum-clair);
-    color: var(--hum);
-}
+    /* ---- Jauge horizontale avec zones ---- */
+    .jauge {
+        position: relative;
+        height: 10px;
+        border-radius: 999px;
+        overflow: visible;
+        display: flex;
+        gap: 2px;
+    }
 
-.valeur {
-    margin: 22px 0 6px;
-    font-size: 64px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -1.5px;
-    font-variant-numeric: tabular-nums;
-}
+    .zone { height: 100%; flex: 1; }
+    .zone:first-child { border-radius: 999px 0 0 999px; }
+    .zone:nth-child(3) { border-radius: 0 999px 999px 0; }
+    .zone.critique  { background: #f3c4c4; }
+    .zone.normal    { background: #bfe6bf; }
 
-.valeur .unite {
-    font-size: 26px;
-    font-weight: 500;
-    color: var(--texte-3);
-    margin-left: 4px;
-    letter-spacing: 0;
-}
+    .curseur {
+        position: absolute;
+        top: 50%;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 5px solid var(--texte);
+        transform: translate(-50%, -50%);
+        transition: left .6s ease;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+    }
 
-.valeur.flash {
-    animation: flash .8s;
-}
+    .graduations {
+        position: relative;
+        height: 18px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--texte-2);
+        margin-top: 8px;
+    }
 
-@keyframes flash {
-    0% { opacity: .25; }
-    100% { opacity: 1; }
-}
+    .graduations span { position: absolute; transform: translateX(-50%); }
+    .graduations .bas  { left: 33.33%; }
+    .graduations .haut { left: 66.67%; }
 
-.plage {
-    color: var(--texte-2);
-    font-size: 14px;
-    margin-bottom: 20px;
-}
+    .voir {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid var(--bordure);
+        color: var(--texte-2);
+        font-weight: 500;
+    }
 
-/* ================= JAUGES ================= */
-.jauge {
-    position: relative;
-    height: 10px;
-    border-radius: 999px;
-    overflow: visible;
-    display: flex;
-    gap: 2px;
-}
-
-.zone {
-    height: 100%;
-}
-
-.zone:first-child {
-    border-radius: 999px 0 0 999px;
-}
-
-.zone:last-child {
-    border-radius: 0 999px 999px 0;
-}
-
-.zone.critique {
-    background: #f3c4c4;
-}
-
-.zone.attention {
-    background: #fde3a7;
-}
-
-.zone.normal {
-    background: #bfe6bf;
-}
-
-.curseur {
-    position: absolute;
-    top: 50%;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--surface);
-    border: 5px solid var(--texte);
-    transform: translate(-50%, -50%);
-    transition: left .6s ease;
-    box-shadow: 0 2px 6px rgba(0,0,0,.2);
-}
-
-.graduations {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--texte-3);
-    margin-top: 8px;
-}
-
-/* ================= LIEN GRAPHIQUE ================= */
-.voir {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 22px;
-    padding-top: 16px;
-    border-top: 1px solid var(--bordure);
-    color: var(--texte-2);
-    font-weight: 500;
-}
-
-.fleche {
-    transition: transform .2s;
-}
-
-.carte:hover .voir .fleche {
-    transform: translateX(4px);
-}
-
-/* ================= CONTRÔLE LED ================= */
-.led-panel {
-    background: var(--surface);
-    border-radius: var(--rayon);
-    padding: 24px;
-    margin-top: 28px;
-    box-shadow: var(--ombre);
-}
-
-.led-panel h2 {
-    margin: 0 0 8px;
-    font-size: 21px;
-}
-
-.led-description {
-    color: var(--texte-2);
-    margin: 0 0 20px;
-}
-
-.led-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.led-btn {
-    border: none;
-    border-radius: 12px;
-    padding: 12px 24px;
-    color: white;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity .2s, transform .2s;
-}
-
-.led-btn:hover {
-    opacity: .85;
-    transform: translateY(-2px);
-}
-
-.led-btn:disabled {
-    opacity: .5;
-    cursor: wait;
-    transform: none;
-}
-
-.led-on {
-    background: #159447;
-}
-
-.led-off {
-    background: #d03b3b;
-}
-
-#led-message {
-    margin-top: 16px;
-    color: var(--texte-2);
-    font-size: 14px;
-    min-height: 20px;
-}
+    .carte:hover .voir .fleche { transform: translateX(4px); }
+    .fleche { transition: transform .2s; }
 
     /* ---- Prédiction à +15 min ---- */
     .prediction { margin-top: 24px; margin-bottom: 0; border-left: 6px solid var(--bordure); }
@@ -326,573 +185,197 @@
     .prediction.incident   { border-left-color: var(--critique); }
 {% endblock %}
 
-
 {% block contenu %}
+    <h1 class="titre-page">Tableau de bord</h1>
+    <p class="sous-titre">Valeurs en temps réel. Clique sur une carte pour voir son graphique.</p>
 
-<h1 class="titre-page">Tableau de bord</h1>
-
-<p class="sous-titre">
-    Valeurs en temps réel. Clique sur une carte pour voir son graphique.
-</p>
-
-<!-- Incident en cours -->
-<div class="alerte-incident" id="alerte-incident">
-    <span id="texte-incident"></span>
-    <a href="#" id="lien-incident">Voir l'incident →</a>
-</div>
-
-<!-- État du capteur -->
-<div class="bandeau">
-
-    <div class="capteur">
-        <span class="voyant" id="voyant"></span>
-        <span id="etat-capteur">Connexion…</span>
+    <!-- Incident en cours (affiché seulement s'il y en a un) -->
+    <div class="alerte-incident" id="alerte-incident">
+        <span id="texte-incident"></span>
+        <a href="#" id="lien-incident">Voir l'incident →</a>
     </div>
 
-    <div class="derniere">
-        Dernière mesure :
-        <strong id="date-mesure">--</strong>
-        · <span id="temps-ecoule">--</span>
+    <!-- État du capteur -->
+    <div class="bandeau">
+        <div class="capteur">
+            <span class="voyant" id="voyant"></span>
+            <span id="etat-capteur">Connexion…</span>
+        </div>
+        <div class="derniere">
+            Dernière mesure : <strong id="date-mesure">--</strong>
+            · <span id="temps-ecoule">--</span>
+        </div>
     </div>
 
-</div>
-
-<!-- Cartes des mesures -->
-<div id="zone-cartes">
-
-    <div class="cartes">
-
-        <!-- Carte température -->
-        <a href="{% url 'graphique' 'temp' %}"
-           class="carte temp"
-           id="carte-temp">
-
-            <div class="carte-haut">
-
-                <div class="carte-nom">
-
-                    <span class="icone">
-                        <svg width="24" height="24"
-                             viewBox="0 0 24 24"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="2"
-                             stroke-linecap="round">
-
-                            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
-
-                        </svg>
-                    </span>
-
-                    Température
-
+    <div id="zone-cartes">
+        <div class="cartes">
+            <!-- Carte Température -->
+            <a href="{% url 'graphique' 'temp' %}" class="carte temp" id="carte-temp">
+                <div class="carte-haut">
+                    <div class="carte-nom">
+                        <span class="icone">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                        </span>
+                        Température
+                    </div>
+                    <span id="etat-temp"></span>
                 </div>
+                <div class="valeur" id="valeur-temp">--<span class="unite">°C</span></div>
+                <div class="plage" id="plage-temp"></div>
+                <div class="jauge" id="jauge-temp"></div>
+                <div class="graduations" id="grad-temp"></div>
+                <div class="voir"><span>Voir le graphique</span><span class="fleche">→</span></div>
+            </a>
 
-                <span id="etat-temp"></span>
-
-            </div>
-
-            <div class="valeur" id="valeur-temp">
-                --<span class="unite">°C</span>
-            </div>
-
-            <div class="plage" id="plage-temp"></div>
-
-            <div class="jauge" id="jauge-temp"></div>
-
-            <div class="graduations" id="grad-temp"></div>
-
-            <div class="voir">
-                <span>Voir le graphique</span>
-                <span class="fleche">→</span>
-            </div>
-
-        </a>
-
-
-        <!-- Carte humidité -->
-        <a href="{% url 'graphique' 'hum' %}"
-           class="carte hum"
-           id="carte-hum">
-
-            <div class="carte-haut">
-
-                <div class="carte-nom">
-
-                    <span class="icone">
-                        <svg width="24" height="24"
-                             viewBox="0 0 24 24"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="2"
-                             stroke-linecap="round">
-
-                            <path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/>
-
-                        </svg>
-                    </span>
-
-                    Humidité
-
+            <!-- Carte Humidité -->
+            <a href="{% url 'graphique' 'hum' %}" class="carte hum" id="carte-hum">
+                <div class="carte-haut">
+                    <div class="carte-nom">
+                        <span class="icone">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/></svg>
+                        </span>
+                        Humidité
+                    </div>
+                    <span id="etat-hum"></span>
                 </div>
-
-                <span id="etat-hum"></span>
-
-            </div>
-
-            <div class="valeur" id="valeur-hum">
-                --<span class="unite">%</span>
-            </div>
-
-            <div class="plage" id="plage-hum"></div>
-
-            <div class="jauge" id="jauge-hum"></div>
-
-            <div class="graduations" id="grad-hum"></div>
-
-            <div class="voir">
-                <span>Voir le graphique</span>
-                <span class="fleche">→</span>
-            </div>
-
-        </a>
-
+                <div class="valeur" id="valeur-hum">--<span class="unite">%</span></div>
+                <div class="plage" id="plage-hum"></div>
+                <div class="jauge" id="jauge-hum"></div>
+                <div class="graduations" id="grad-hum"></div>
+                <div class="voir"><span>Voir le graphique</span><span class="fleche">→</span></div>
+            </a>
+        </div>
     </div>
-
-</div>
-
-
-<!-- Contrôle LED -->
-<section class="led-panel">
-
-    <h2>Contrôle de la LED</h2>
-
-    <p class="led-description">
-        Commande la LED connectée à l'ESP8266 via MQTT.
-    </p>
-
-    <div class="led-actions">
-
-        <button type="button"
-                class="led-btn led-on"
-                onclick="commanderLED('ON')">
-            LED ON
-        </button>
-
-        <button type="button"
-                class="led-btn led-off"
-                onclick="commanderLED('OFF')">
-            LED OFF
-        </button>
-
-    </div>
-
-    <div id="led-message" aria-live="polite">
-        En attente d'une commande.
-    </div>
-
-</section>
-
 
     <!-- Prédiction à +15 min -->
     <div class="bandeau prediction" id="prediction">
         <div>
-            <strong id="pred-message">Prédiction…</strong>
-            <div class="derniere" id="pred-detail"></div>
+            <strong>Prédiction de la température dans 15 min</strong>
+            <div class="derniere" id="pred-detail">Chargement…</div>
         </div>
-        <div class="derniere">Dans 15 min : <strong id="pred-valeur">--</strong></div>
+        <strong id="pred-valeur"></strong>
     </div>
 {% endblock %}
 
-
 {% block script %}
-
 <script>
-
-    let derniereDate = null;
-    let decalageHorloge = 0;
-
+    let derniereDate = null;          // date de la dernière mesure affichée
+    let decalageHorloge = 0;          // différence entre l'heure du serveur et celle du PC
     const anciennesValeurs = {};
 
-
-    // ---------- Construction des jauges ----------
-
+    // ---------- Construit la jauge : [trop bas | normal | trop haut] ----------
     function construireJauge(champ) {
-
         const s = CONFIG.seuils[champ];
         const unite = CONFIG.mesures[champ].unite;
 
-        const jauge = document.getElementById('jauge-' + champ);
+        document.getElementById('jauge-' + champ).innerHTML =
+            '<div class="zone critique"></div><div class="zone normal"></div><div class="zone critique"></div>' +
+            `<div class="curseur" id="curseur-${champ}" style="left:0%; display:none"></div>`;
 
-        const zones = [
-
-            ['critique', s.echelle_min, s.critique_min],
-
-            ['attention', s.critique_min, s.attention_min],
-
-            ['normal', s.attention_min, s.attention_max],
-
-            ['attention', s.attention_max, s.critique_max],
-
-            ['critique', s.critique_max, s.echelle_max]
-
-        ];
-
-        jauge.innerHTML = zones
-
-            .filter(([, debut, fin]) => fin > debut)
-
-            .map(([etat, debut, fin]) =>
-                `<div class="zone ${etat}" style="flex:${fin - debut}"></div>`
-            )
-
-            .join('') +
-
-            `<div class="curseur"
-                  id="curseur-${champ}"
-                  style="left:0%; display:none"></div>`;
-
-
+        // Les valeurs min et max affichées sous les limites de la zone verte
         document.getElementById('grad-' + champ).innerHTML =
-
-            `<span>${s.echelle_min} ${unite}</span>
-             <span>${s.echelle_max} ${unite}</span>`;
-
-
+            `<span class="bas">${s.min} ${unite}</span><span class="haut">${s.max} ${unite}</span>`;
         document.getElementById('plage-' + champ).textContent =
-
             `Plage autorisée : ${s.min} à ${s.max} ${unite}`;
-
     }
 
-
-    // ---------- Position du curseur ----------
-
+    // Position du curseur (en %) : chaque zone occupe 1/3 de la jauge
     function positionCurseur(champ, valeur) {
-
         const s = CONFIG.seuils[champ];
-
-        const largeur = s.echelle_max - s.echelle_min;
-
-        if (!Number.isFinite(valeur) || largeur <= 0) {
-            return 0;
-        }
-
-        const pourcentage =
-
-            ((valeur - s.echelle_min) / largeur) * 100;
-
-        return Math.min(100, Math.max(0, pourcentage));
-
+        const largeur = s.max - s.min;
+        if (valeur < s.min) return 33.33 - Math.min(1, (s.min - valeur) / largeur) * 33.33;
+        if (valeur > s.max) return 66.67 + Math.min(1, (valeur - s.max) / largeur) * 33.33;
+        return 33.33 + (valeur - s.min) / largeur * 33.34;
     }
 
-
-    // ---------- Mise à jour des cartes ----------
-
+    // ---------- Met à jour une carte ----------
     function majCarte(champ, valeur) {
-
         const etat = etatValeur(champ, valeur);
-
         const unite = CONFIG.mesures[champ].unite;
 
         const carte = document.getElementById('carte-' + champ);
+        carte.classList.remove('normal', 'critique');
+        if (etat !== 'inconnu') carte.classList.add(etat);
 
-
-        carte.classList.remove('normal', 'attention', 'critique');
-
-        if (etat !== 'inconnu') {
-            carte.classList.add(etat);
-        }
-
-
-        document.getElementById('etat-' + champ).innerHTML =
-            htmlPastille(etat);
-
+        document.getElementById('etat-' + champ).innerHTML = htmlPastille(etat);
 
         const elValeur = document.getElementById('valeur-' + champ);
-
-        elValeur.innerHTML =
-            `${formatNombre(valeur)}<span class="unite">${unite}</span>`;
-
-
-        if (anciennesValeurs[champ] !== undefined &&
-            anciennesValeurs[champ] !== valeur) {
-
+        elValeur.innerHTML = `${formatNombre(valeur)}<span class="unite">${unite}</span>`;
+        if (anciennesValeurs[champ] !== undefined && anciennesValeurs[champ] !== valeur) {
             elValeur.classList.remove('flash');
-
-            void elValeur.offsetWidth;
-
+            void elValeur.offsetWidth;          // relance l'animation
             elValeur.classList.add('flash');
-
         }
-
-
         anciennesValeurs[champ] = valeur;
-
 
         // Position du curseur sur la jauge
         const curseur = document.getElementById('curseur-' + champ);
-
-        if (curseur) {
-
-            curseur.style.display = 'block';
-
-            curseur.style.left =
-                positionCurseur(champ, valeur) + '%';
-
-        }
-
+        curseur.style.display = 'block';
+        curseur.style.left = positionCurseur(champ, valeur) + '%';
     }
 
-
-    // ---------- État du capteur ----------
-
+    // ---------- Voyant "capteur en ligne / hors ligne" + "il y a ..." ----------
     function majTemps() {
-
         const voyant = document.getElementById('voyant');
-
         const etatCapteur = document.getElementById('etat-capteur');
-
-
         if (!derniereDate) return;
 
-
         const maintenant = Date.now() + decalageHorloge;
-
-
-        const secondes = Math.max(
-
-            0,
-
-            Math.floor((maintenant - derniereDate) / 1000)
-
-        );
-
-
-        document.getElementById('temps-ecoule').textContent =
-            tempsEcoule(secondes);
-
+        const secondes = Math.max(0, Math.floor((maintenant - derniereDate) / 1000));
+        document.getElementById('temps-ecoule').textContent = tempsEcoule(secondes);
 
         const enLigne = secondes <= CONFIG.horsLigne;
-
-
-        voyant.className =
-            'voyant ' + (enLigne ? 'en-ligne' : 'hors-ligne');
-
-
-        etatCapteur.textContent =
-            enLigne ? 'Capteur en ligne' : 'Capteur hors ligne';
-
+        voyant.className = 'voyant ' + (enLigne ? 'en-ligne' : 'hors-ligne');
+        etatCapteur.textContent = enLigne ? 'Capteur en ligne' : 'Capteur hors ligne';
     }
-
 
     // ---------- Bandeau incident en cours ----------
-
     function afficherIncident(incident) {
-
         const bandeau = document.getElementById('alerte-incident');
-
-        if (!incident) {
-            bandeau.style.display = 'none';
-            return;
-        }
-
-
+        if (!incident) { bandeau.style.display = 'none'; return; }
         document.getElementById('texte-incident').textContent =
-
             `⚠ Incident #${incident.id} en cours depuis ${incident.duree} · ` +
-
             `${incident.compteur} mesure(s) hors limites · Opérateur ${incident.niveau} alerté`;
-
-
-        document.getElementById('lien-incident').href =
-            `/incidents/${incident.id}/`;
-
-
+        document.getElementById('lien-incident').href = `/incidents/${incident.id}/`;
         bandeau.style.display = 'flex';
-
     }
 
-
-    // ---------- Récupération de la dernière mesure ----------
-
+    // ---------- Récupère la dernière mesure depuis l'API ----------
     async function chargerDerniereMesure() {
-
         try {
-
             const reponse = await fetch("{% url 'api_derniere' %}");
-
             const donnees = await reponse.json();
 
-
-            if (JSON.stringify(donnees.seuils) !==
-                JSON.stringify(CONFIG.seuils)) {
-
+            // Si l'admin a changé les seuils, on redessine les jauges
+            if (JSON.stringify(donnees.seuils) !== JSON.stringify(CONFIG.seuils)) {
                 CONFIG.seuils = donnees.seuils;
-
                 construireJauge('temp');
-
                 construireJauge('hum');
-
             }
 
-
-            // Bandeau incident
+            // Bandeau "incident en cours"
             afficherIncident(donnees.incident);
 
-
             if (!donnees.mesure) {
-
                 document.getElementById('zone-cartes').innerHTML =
-
                     '<div class="vide">Aucune mesure disponible pour le moment.</div>';
-
-
-                document.getElementById('etat-capteur').textContent =
-
-                    'En attente de mesures';
-
+                document.getElementById('etat-capteur').textContent = 'En attente de mesures';
                 return;
-
             }
-
 
             const m = donnees.mesure;
-
-
             derniereDate = new Date(m.dt).getTime();
-
-
-            decalageHorloge =
-
-                new Date(donnees.serveur_maintenant).getTime() -
-
-                Date.now();
-
+            decalageHorloge = new Date(donnees.serveur_maintenant).getTime() - Date.now();
 
             majCarte('temp', m.temp);
-
             majCarte('hum', m.hum);
-
-
-            document.getElementById('date-mesure').textContent =
-                formatDate(m.dt);
-
-
+            document.getElementById('date-mesure').textContent = formatDate(m.dt);
             majTemps();
-
-
         } catch (erreur) {
-
-            document.getElementById('voyant').className =
-                'voyant hors-ligne';
-
-
-            document.getElementById('etat-capteur').textContent =
-                'Serveur injoignable';
-
-        }
-
-    }
-
-
-    // ---------- Commande LED via MQTT ----------
-
-    async function commanderLED(commande) {
-
-        const message = document.getElementById('led-message');
-
-        const boutons = document.querySelectorAll('.led-btn');
-
-
-        boutons.forEach(bouton => bouton.disabled = true);
-
-        message.textContent = 'Envoi de la commande ' + commande + '...';
-
-
-        try {
-
-            const donnees = new URLSearchParams();
-
-            donnees.append('commande', commande);
-
-
-            const reponse = await fetch("{% url 'controler_led' %}", {
-
-                method: 'POST',
-
-                headers: {
-
-                    'Content-Type': 'application/x-www-form-urlencoded',
-
-                    'X-CSRFToken': getCookie('csrftoken')
-
-                },
-
-                body: donnees
-
-            });
-
-
-            const resultat = await reponse.json();
-
-
-            if (!reponse.ok) {
-
-                throw new Error(resultat.message);
-
-            }
-
-
-            message.textContent = resultat.message;
-
-
-        } catch (erreur) {
-
-            message.textContent = 'Erreur : ' + erreur.message;
-
-
-        } finally {
-
-            boutons.forEach(bouton => bouton.disabled = false);
-
-        }
-
-    }
-
-
-    // ---------- Récupération du jeton CSRF ----------
-
-    function getCookie(nom) {
-
-        const cookies = document.cookie.split(';');
-
-
-        for (let cookie of cookies) {
-
-            cookie = cookie.trim();
-
-
-            if (cookie.startsWith(nom + '=')) {
-
-                return decodeURIComponent(
-
-                    cookie.substring(nom.length + 1)
-
-                );
-
-            }
-
-        }
-
-
-        return '';
-
-    }
-
             document.getElementById('voyant').className = 'voyant hors-ligne';
             document.getElementById('etat-capteur').textContent = 'Serveur injoignable';
-        
+        }
+    }
 
     // ---------- Prédiction et alerte préventive ----------
     async function chargerPrediction() {
@@ -905,36 +388,21 @@
         } catch (erreur) {
             p = { etat: 'indisponible', message: 'Prédiction indisponible', detail: '', prevue: null };
         }
-        bloc.className = 'bandeau prediction ' + p.etat;
-        document.getElementById('pred-message').textContent = p.message;
-        document.getElementById('pred-detail').textContent = p.detail;
+        // Pas de prédiction : bloc gris + la raison (l'incident en cours est déjà affiché en haut)
+        const disponible = p.prevue !== null;
+        bloc.className = 'bandeau prediction ' + (disponible ? p.etat : '');
+        document.getElementById('pred-detail').textContent = disponible ? p.message : p.detail;
         document.getElementById('pred-valeur').textContent =
-            p.prevue === null ? '--' : p.prevue.toFixed(2) + ' °C';
+            disponible ? formatNombre(p.prevue) + ' °C' : 'Indisponible';
     }
 
     // ---------- Démarrage ----------
-
-    chargerPrediction();
-    setInterval(chargerPrediction, CONFIG.rafraichissement * 1000);
     construireJauge('temp');
-
     construireJauge('hum');
-
-
     chargerDerniereMesure();
-
-
-    setInterval(
-
-        chargerDerniereMesure,
-
-        CONFIG.rafraichissement * 1000
-
-    );
-
-
-    setInterval(majTemps, 1000);
-
+    chargerPrediction();
+    setInterval(chargerDerniereMesure, CONFIG.rafraichissement * 1000);   // nouvelles valeurs
+    setInterval(chargerPrediction, CONFIG.rafraichissement * 1000);
+    setInterval(majTemps, 1000);                                          // "il y a ..."
 </script>
-
 {% endblock %}
