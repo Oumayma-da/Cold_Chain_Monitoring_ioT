@@ -41,7 +41,7 @@ def message_alerte(t, p):
     if p is None:
         return 'indisponible', "Prédiction indisponible"
     if not 2 <= p <= 8:
-        return 'preventive', "Alerte preventive"
+        return 'preventive', "Alerte préventive"
     return 'normal', "Situation normale"
 
 

@@ -23,6 +23,9 @@ class Dht11(models.Model):
     courant = models.PositiveSmallIntegerField(
         "Courant (1 = présent)", null=True, blank=True, validators=[MaxValueValidator(1)])
 
+    # True = donnée créée pour la démo (remplir_demo / demo_prediction), pas une vraie mesure
+    simulee = models.BooleanField("Simulée", default=False, editable=False)
+
     # Texte affiché dans l'admin (au lieu de "Dht11 object (2)")
     def __str__(self):
         date = self.dt.strftime('%d/%m/%Y %H:%M') if self.dt else 'sans date'
@@ -121,6 +124,9 @@ class Incident(models.Model):
     # Seuils au moment de l'ouverture (preuve, même si l'admin les change après)
     seuil_min = models.FloatField("Seuil min à l'ouverture")
     seuil_max = models.FloatField("Seuil max à l'ouverture")
+
+    # True = incident créé par remplir_demo
+    simule = models.BooleanField("Simulé", default=False, editable=False)
 
     class Meta:
         verbose_name = "Incident"

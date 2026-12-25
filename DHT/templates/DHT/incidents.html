@@ -62,7 +62,7 @@
             <tbody>
                 {% for i in incidents %}
                 <tr onclick="location.href='{% url 'incident_detail' i.pk %}'">
-                    <td class="numero"><a href="{% url 'incident_detail' i.pk %}">#{{ i.pk }}</a></td>
+                    <td class="numero"><a href="{% url 'incident_detail' i.pk %}">#{{ i.pk }}</a>{% if i.simule %} <span class="petit">simulé</span>{% endif %}</td>
                     <td>{{ i.debut|date:"d/m/Y H:i" }}</td>
                     <td>{% if i.fin %}{{ i.fin|date:"d/m/Y H:i" }}{% else %}<span class="petit">en cours…</span>{% endif %}</td>
                     <td>{{ i.duree_texte }}</td>

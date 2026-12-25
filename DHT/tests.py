@@ -1,3 +1,6 @@
+from io import StringIO
+
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 
 from .management.commands.mqtt_subscriber import enregistrer_message
@@ -8,7 +11,7 @@ from .prediction import message_alerte
 class PredictionTests(TestCase):
     def test_regles_du_tp(self):
         self.assertEqual(message_alerte(9, 5)[1], "Incident actuel")
-        self.assertEqual(message_alerte(7, 8.5)[1], "Alerte preventive")
+        self.assertEqual(message_alerte(7, 8.5)[1], "Alerte préventive")
         self.assertEqual(message_alerte(5, 5)[1], "Situation normale")
         self.assertTrue(not 2 <= 8.5 <= 8)   # test d'alerte avec p_demo
 
@@ -40,3 +43,17 @@ class MqttTests(TestCase):
             with self.assertRaises(Exception):
                 enregistrer_message(texte)
         self.assertEqual(Dht11.objects.count(), 0)
+
+
+class DemoTests(TestCase):
+    def test_remplir_puis_effacer_garde_les_vraies_mesures(self):
+        call_command('creer_operateurs', stdout=StringIO())
+        reelle = Dht11.objects.create(temp=17, hum=44)
+        call_command('remplir_demo', stdout=StringIO())
+        call_command('remplir_demo', stdout=StringIO())   # relancer ne crée pas de doublons
+        self.assertEqual(Incident.objects.filter(simule=True).count(), 4)
+        self.assertGreater(Dht11.objects.filter(simulee=True).count(), 900)
+        self.assertEqual(Dht11.objects.latest('dt'), reelle)
+        call_command('remplir_demo', '--effacer', stdout=StringIO())
+        self.assertEqual(list(Dht11.objects.all()), [reelle])
+        self.assertFalse(Incident.objects.exists())

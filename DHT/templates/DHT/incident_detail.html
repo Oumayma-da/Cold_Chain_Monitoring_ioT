@@ -99,7 +99,7 @@
 
     <div class="entete-incident">
         <div class="gauche">
-            <h1>Incident #{{ incident.pk }}</h1>
+            <h1>Incident #{{ incident.pk }}{% if incident.simule %} (simulé){% endif %}</h1>
             <span class="statut {{ incident.statut }}">
                 {% if incident.statut == 'ouvert' %}⚠{% elif incident.statut == 'resolu' %}✓{% else %}■{% endif %}
                 {{ incident.get_statut_display }}

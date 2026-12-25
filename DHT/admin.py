@@ -12,9 +12,9 @@ admin.site.index_title = "Gestion des mesures"
 @admin.register(Dht11)
 class Dht11Admin(admin.ModelAdmin):
     # Colonnes affichées dans la liste
-    list_display = ('id', 'temperature', 'humidite', 'date_mesure')
+    list_display = ('id', 'temperature', 'humidite', 'date_mesure', 'simulee')
     # Filtre par date (colonne de droite)
-    list_filter = ('dt',)
+    list_filter = ('dt', 'simulee')
     # Navigation par année / mois / jour en haut de la liste
     date_hierarchy = 'dt'
     # Les plus récentes en premier
@@ -87,6 +87,6 @@ class EvenementInline(admin.TabularInline):
 
 @admin.register(Incident)
 class IncidentAdmin(admin.ModelAdmin):
-    list_display = ('id', 'statut', 'debut', 'fin', 'compteur', 'niveau_atteint', 'temp_max')
-    list_filter = ('statut',)
+    list_display = ('id', 'statut', 'debut', 'fin', 'compteur', 'niveau_atteint', 'temp_max', 'simule')
+    list_filter = ('statut', 'simule')
     inlines = [EvenementInline]

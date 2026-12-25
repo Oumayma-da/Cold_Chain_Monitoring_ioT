@@ -309,7 +309,7 @@ def liste_incidents(request):
             'evenements',
             filter=Q(evenements__type=Evenement.COMMENTAIRE),
         ),
-    )
+    ).order_by('-debut')   # les plus récents en premier
 
     statut = FILTRES_INCIDENTS[filtre][1]
 
