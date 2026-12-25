@@ -165,7 +165,8 @@ def fiche_incident_pdf(incident, utilisateur):
         [
             Paragraph("<font size=17><b>FICHE D'INCIDENT</b></font><br/>"
                       "<font size=9 color='#5b5f6b'>Chaîne du froid — Surveillance IoT (capteur DHT11)</font>", STYLE),
-            Paragraph(f"<font size=17><b>N° {incident.pk}</b></font>",
+            Paragraph(f"<font size=17><b>N° {incident.pk}</b></font>"
+                      + ("<br/><font size=9>Données simulées</font>" if incident.simule else ""),
                       ParagraphStyle('num', parent=STYLE, alignment=TA_RIGHT)),
         ],
     ], colWidths=[124 * mm, 50 * mm])

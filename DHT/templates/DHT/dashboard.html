@@ -369,7 +369,8 @@
 
             majCarte('temp', m.temp);
             majCarte('hum', m.hum);
-            document.getElementById('date-mesure').textContent = formatDate(m.dt);
+            document.getElementById('date-mesure').textContent =
+                formatDate(m.dt) + (m.simulee ? ' (simulée)' : '');
             majTemps();
         } catch (erreur) {
             document.getElementById('voyant').className = 'voyant hors-ligne';

@@ -80,6 +80,7 @@ def derniere_mesure(request):
             'temp': mesure.temp,
             'hum': mesure.hum,
             'dt': mesure.dt,
+            'simulee': mesure.simulee,
         },
         'serveur_maintenant': timezone.now(),
         'seuils': Seuil.tous(),
@@ -176,10 +177,11 @@ def export_mesures_csv(request):
     reponse.write('﻿')  # BOM : pour qu'Excel lise bien les accents
 
     ecrivain = csv.writer(reponse, delimiter=';')
-    ecrivain.writerow(['Date', 'Heure', 'Température (°C)', 'Humidité (%)'])
+    ecrivain.writerow(['Date', 'Heure', 'Température (°C)', 'Humidité (%)', 'Source'])
     for m in qs:
         dt = timezone.localtime(m.dt)
-        ecrivain.writerow([dt.strftime('%d/%m/%Y'), dt.strftime('%H:%M:%S'), nombre_fr(m.temp), nombre_fr(m.hum)])
+        ecrivain.writerow([dt.strftime('%d/%m/%Y'), dt.strftime('%H:%M:%S'), nombre_fr(m.temp), nombre_fr(m.hum),
+                           'Simulée' if m.simulee else 'Capteur'])
     return reponse
 
 

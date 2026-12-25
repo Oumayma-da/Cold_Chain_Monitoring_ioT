@@ -42,7 +42,7 @@ Gestion des incidents : escalade automatique vers les opérateurs 1, 2 et 3.
 python manage.py migrate
 python manage.py entrainer_modele
 python manage.py test DHT
-python manage.py demo_prediction    # facultatif : écrit 16 mesures de test
+python manage.py demo_prediction    # facultatif : 16 mesures simulées
 ```
 - Random Forest du TP, 9 entrées, limites 2 et 8 °C.
 - `/api/post` et le message MQTT acceptent en plus : `temp_ambiante`, `porte`, `compresseur`, `courant`.
@@ -56,9 +56,15 @@ DHT11 → ESP8266 → Mosquitto (topic sensors/esp8266-001/dht11) → mqtt_subsc
 ```
 ```bash
 python manage.py mqtt_subscriber              # terminal 2 : à laisser tourner à côté du site
-python manage.py simuler_capteur --temp 11    # terminal 3 : une mesure de test, sans la carte
 ```
 Message : `{"temperature": 5.2, "humidity": 45}`. Programme de la carte : `esp8266/capteur_mqtt/`.
+
+## Démo (données simulées)
+```bash
+python manage.py remplir_demo             # 14 jours de mesures + 4 incidents, sans envoyer d'alerte
+python manage.py demo_prediction          # alerte préventive (--normal : situation normale)
+python manage.py remplir_demo --effacer   # supprime tout ce qui est simulé, garde les vraies mesures
+```
 
 ## Où modifier quoi ?
 | Je veux changer… | Je vais dans… |
@@ -81,3 +87,4 @@ Message : `{"temperature": 5.2, "humidity": 45}`. Programme de la carte : `esp82
 | L'entraînement du modèle | `DHT/management/commands/entrainer_modele.py` + `DHT/ml/cold_chain.csv` |
 | La broche, le Wi-Fi, l'intervalle d'envoi | `esp8266/capteur_mqtt/` |
 | Les mots de passe | `.env` (jamais sur GitHub) |
+| Les données de la démo | `DHT/management/commands/remplir_demo.py` |
