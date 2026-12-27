@@ -32,6 +32,9 @@ urlpatterns = [
     path('incidents/<int:pk>/', views.incident_detail, name='incident_detail'),
     path('incidents/<int:pk>/fiche.pdf', views.export_fiche_pdf, name='export_fiche_pdf'),
 
+    # Bouton « J'ai vu » de la notification du téléphone
+    path('alerte/vue/<str:jeton>/', views.alerte_vue, name='alerte_vue'),
+
     # Connexion
     path('connexion/', auth_views.LoginView.as_view(
         template_name='DHT/connexion.html'

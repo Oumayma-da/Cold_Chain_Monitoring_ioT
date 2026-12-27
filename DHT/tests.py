@@ -1,11 +1,16 @@
+from datetime import timedelta
 from io import StringIO
+from unittest.mock import patch
 
+import requests
 from django.core.management import call_command
+from django.db.models import F
 from django.test import TestCase, override_settings
 
 from .management.commands.mqtt_subscriber import enregistrer_message
-from .models import Dht11, Incident
+from .models import Dht11, Evenement, Incident, Operateur
 from .prediction import message_alerte
+from .sonnerie import relancer
 
 
 class PredictionTests(TestCase):
@@ -57,3 +62,80 @@ class DemoTests(TestCase):
         call_command('remplir_demo', '--effacer', stdout=StringIO())
         self.assertEqual(list(Dht11.objects.all()), [reelle])
         self.assertFalse(Incident.objects.exists())
+
+
+@override_settings(NOTIFICATIONS_ACTIVES=True, CANAUX_NOTIFICATION=['mobile'])
+@patch('DHT.sonnerie.requests')
+class SonnerieTests(TestCase):
+    """ntfy est remplacé par un faux : aucun vrai message n'est envoyé."""
+
+    def setUp(self):
+        call_command('creer_operateurs', stdout=StringIO())
+        Operateur.objects.filter(niveau=1).update(sujet_ntfy='sujet-secret-operateur-1')
+
+    def preparer(self, faux):
+        faux.RequestException = requests.RequestException
+        enregistrer_message('{"temperature": 11, "humidity": 50}')
+        self.op = Operateur.objects.get(niveau=1)
+        self.incident = Incident.objects.get()
+
+    def avancer(self, minutes):
+        """Fait comme si `minutes` minutes étaient passées."""
+        recul = timedelta(minutes=minutes)
+        Evenement.objects.update(date=F('date') - recul)
+        Operateur.objects.filter(derniere_sonnerie__isnull=False).update(
+            derniere_sonnerie=F('derniere_sonnerie') - recul)
+
+    def test_scenario_complet(self, faux):
+        self.preparer(faux)
+        self.assertEqual(faux.post.call_count, 1)          # 1re alerte
+        contenu = faux.post.call_args.kwargs['json']
+        self.assertEqual(contenu['priority'], 5)
+
+        self.assertEqual(relancer(), [])                   # trop tôt
+        self.avancer(1)
+        self.assertEqual(len(relancer()), 1)               # relance
+        self.assertEqual(relancer(), [])                   # lancée deux fois : pas de doublon
+
+        lien = '/alerte' + contenu['actions'][0]['url'].split('/alerte')[1]
+        self.assertEqual(self.client.get(lien).status_code, 405)
+        self.assertEqual(self.client.post(lien).status_code, 200)
+        self.client.post(lien)
+        self.assertEqual(self.incident.evenements.filter(type=Evenement.ACCUSE).count(), 1)
+        self.avancer(9)
+        self.assertEqual(relancer(), [])                   # pause de 10 min
+        enregistrer_message('{"temperature": 12, "humidity": 50}')
+        self.assertEqual(faux.post.call_count, 2)          # même une nouvelle mesure ne sonne pas
+        self.avancer(2)
+        self.assertEqual(len(relancer()), 1)               # pas de commentaire : ça sonne à nouveau
+
+        self.client.force_login(self.op.user)
+        self.client.post(f'/incidents/{self.incident.pk}/', {'action': 'commenter', 'texte': 'Porte refermée'})
+        self.assertIn('/clear', faux.put.call_args.args[0])
+        self.avancer(60)
+        self.assertEqual(relancer(), [])                   # il a agi : terminé
+        self.assertEqual(self.incident.evenements.filter(type=Evenement.ALERTE).count(), 2)  # relances pas au journal
+
+    def test_retour_a_la_normale_arrete_tout(self, faux):
+        self.preparer(faux)
+        enregistrer_message('{"temperature": 5, "humidity": 50}')
+        self.assertTrue(faux.put.called)
+        self.assertEqual(faux.post.call_args.kwargs['json']['priority'], 3)
+        self.avancer(5)
+        self.assertEqual(relancer(), [])
+
+    def test_ralentit_apres_30_minutes(self, faux):
+        self.preparer(faux)
+        self.avancer(31)
+        self.assertEqual(len(relancer()), 1)
+        self.avancer(5)
+        self.assertEqual(relancer(), [])
+        self.avancer(5)
+        self.assertEqual(len(relancer()), 1)
+
+    def test_simule_ne_sonne_jamais_et_faux_lien_refuse(self, faux):
+        self.preparer(faux)
+        self.avancer(5)
+        Incident.objects.update(simule=True)
+        self.assertEqual(relancer(), [])
+        self.assertEqual(self.client.post('/alerte/vue/nimporte:quoi/').status_code, 403)

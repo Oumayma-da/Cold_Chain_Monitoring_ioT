@@ -59,6 +59,19 @@ python manage.py mqtt_subscriber              # terminal 2 : à laisser tourner 
 ```
 Message : `{"temperature": 5.2, "humidity": 45}`. Programme de la carte : `esp8266/capteur_mqtt/`.
 
+## Alerte qui sonne (application ntfy)
+| L'opérateur... | Le téléphone... |
+|---|---|
+| ne fait rien | sonne, avec une relance chaque minute (toutes les 10 min après 30 min) |
+| appuie sur « J'ai vu » | s'arrête 10 min, puis sonne à nouveau |
+| écrit un commentaire | s'arrête pour cet incident |
+
+Installation : application ntfy, un sujet secret par opérateur (Admin > Opérateurs), puis
+```bash
+python manage.py tester_notifications    # envoie un test à chaque opérateur
+python manage.py relancer_alertes        # à laisser tourner à côté du site
+```
+
 ## Démo (données simulées)
 ```bash
 python manage.py remplir_demo             # 14 jours de mesures + 4 incidents, sans envoyer d'alerte
@@ -88,3 +101,4 @@ python manage.py remplir_demo --effacer   # supprime tout ce qui est simulé, ga
 | La broche, le Wi-Fi, l'intervalle d'envoi | `esp8266/capteur_mqtt/` |
 | Les mots de passe | `.env` (jamais sur GitHub) |
 | Les données de la démo | `DHT/management/commands/remplir_demo.py` |
+| La sonnerie (règles) | `DHT/sonnerie.py`, durées dans `projet/settings.py` |

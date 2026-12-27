@@ -85,6 +85,7 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        'OPTIONS': {'timeout': 20},   # site, MQTT et relances écrivent dans la même base
     }
 }
 
@@ -173,13 +174,20 @@ LOGOUT_REDIRECT_URL = 'dashboard'
 
 
 # =========================================================
-#  NOTIFICATIONS DES OPÉRATEURS : Gmail + Telegram
+#  NOTIFICATIONS DES OPÉRATEURS : Gmail + Telegram + mobile (ntfy)
 #  Les secrets sont dans le fichier .env (jamais sur GitHub).
-#  Contacts de chaque opérateur : Admin > Opérateurs (email + chat ID Telegram).
-#  Plus tard, pour l'application mobile : ajouter "mobile" dans CANAUX_NOTIFICATION.
+#  Contacts de chaque opérateur : Admin > Opérateurs (email, chat ID Telegram, sujet ntfy).
+#  Pour tester la sonnerie seule : CANAUX_NOTIFICATION = ["mobile"]
 # =========================================================
 NOTIFICATIONS_ACTIVES = True
-CANAUX_NOTIFICATION = ["email", "telegram"]
+CANAUX_NOTIFICATION = ["email", "telegram", "mobile"]
+
+# SONNERIE du téléphone (règles dans DHT/sonnerie.py)
+NTFY_SERVEUR = "https://ntfy.sh"
+SONNERIE_RELANCE_MINUTES = 1         # sonne à nouveau chaque minute...
+SONNERIE_RAPIDE_MINUTES = 30         # ...pendant les 30 premières minutes,
+SONNERIE_RELANCE_LENTE_MINUTES = 10  # puis toutes les 10 min (ntfy gratuit : 250 messages par jour)
+SONNERIE_PAUSE_MINUTES = 10          # pause après « J'ai vu »
 
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
