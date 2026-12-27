@@ -1,5 +1,5 @@
 """
-Envoie un message de TEST à chaque opérateur (Gmail + Telegram)
+Envoie un message de TEST à chaque opérateur (Gmail, Telegram, mobile)
 pour vérifier la configuration, sans créer d'incident.
 
     python manage.py tester_notifications
@@ -21,6 +21,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write(f"Gmail    : {'configuré (' + settings.EMAIL_HOST_USER + ')' if settings.EMAIL_HOST_PASSWORD else 'NON configuré -> email affiché dans ce terminal'}")
         self.stdout.write(f"Telegram : {'configuré' if settings.TELEGRAM_TOKEN else 'NON configuré'}")
+        self.stdout.write(f"Canaux   : {', '.join(settings.CANAUX_NOTIFICATION)}")
         self.stdout.write(f"Notifications actives : {settings.NOTIFICATIONS_ACTIVES}\n")
 
         operateurs = Operateur.objects.select_related('user')

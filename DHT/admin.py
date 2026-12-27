@@ -53,7 +53,7 @@ class OperateurForm(forms.ModelForm):
 
     class Meta:
         model = Operateur
-        fields = ['user', 'niveau', 'email', 'telegram_chat_id']
+        fields = ['user', 'niveau', 'email', 'telegram_chat_id', 'sujet_ntfy']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -70,11 +70,16 @@ class OperateurForm(forms.ModelForm):
 @admin.register(Operateur)
 class OperateurAdmin(admin.ModelAdmin):
     form = OperateurForm
-    list_display = ('niveau', 'user', 'email', 'telegram_chat_id')
+    list_display = ('niveau', 'user', 'email', 'telegram_chat_id', 'mobile')
 
     @admin.display(description="Email")
     def email(self, obj):
         return obj.user.email or "— (email du .env utilisé)"
+
+    # Le sujet est secret : on affiche seulement s'il est rempli
+    @admin.display(description="Alerte mobile", boolean=True)
+    def mobile(self, obj):
+        return bool(obj.sujet_ntfy)
 
 
 class EvenementInline(admin.TabularInline):

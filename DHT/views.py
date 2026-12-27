@@ -2,10 +2,13 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 
 from .forms import (
     ClotureForm,
@@ -20,6 +23,7 @@ from .incidents import (
 )
 from .models import Dht11, Evenement, Incident, Operateur, Seuil
 from .pdf import fiche_incident_pdf
+from .sonnerie import arreter_sonnerie, enregistrer_accuse, lire_jeton, sonnerie_active
 
 
 # ---------------------------------------------------------
@@ -343,24 +347,13 @@ def incident_detail(request, pk):
 
         # Accusé de réception
         if action == 'accuse' and operateur:
-            deja = incident.evenements.filter(
-                type=Evenement.ACCUSE,
-                operateur=operateur,
-            ).exists()
-
-            if not deja:
-                Evenement.objects.create(
-                    incident=incident,
-                    type=Evenement.ACCUSE,
-                    auteur=request.user,
-                    operateur=operateur,
-                    message=f"{operateur} a accusé réception de l'incident",
-                )
-
-                messages.success(
-                    request,
-                    "Accusé de réception enregistré."
-                )
+            if enregistrer_accuse(incident, operateur):
+                arreter_sonnerie(incident, [operateur])
+                texte = "Accusé de réception enregistré."
+                if sonnerie_active() and incident.statut == Incident.OUVERT:
+                    texte += (f" Sonnerie en pause {settings.SONNERIE_PAUSE_MINUTES} min : "
+                              "écris un commentaire pour l'arrêter.")
+                messages.success(request, texte)
 
             return redirect('incident_detail', pk=pk)
 
@@ -376,6 +369,8 @@ def incident_detail(request, pk):
                     operateur=operateur,
                     message=form_commentaire.cleaned_data['texte'],
                 )
+                if operateur:
+                    arreter_sonnerie(incident, [operateur])   # il a agi
 
                 messages.success(
                     request,
@@ -412,6 +407,7 @@ def incident_detail(request, pk):
                         f"{form_cloture.cleaned_data['raison']}"
                     ),
                 )
+                arreter_sonnerie(incident)   # pour tout le monde
 
                 messages.success(
                     request,
@@ -444,6 +440,23 @@ def incident_detail(request, pk):
         'form_commentaire': form_commentaire,
         'form_cloture': form_cloture,
     })
+
+
+# ---------------------------------------------------------
+# Bouton « J'ai vu » de la notification (sans connexion : le lien est signé)
+# ---------------------------------------------------------
+@csrf_exempt
+@require_POST
+def alerte_vue(request, jeton):
+    try:
+        incident_id, operateur_id = lire_jeton(jeton)
+    except signing.BadSignature:
+        return HttpResponse("Lien invalide ou expiré.", status=403)
+    incident = get_object_or_404(Incident, pk=incident_id)
+    operateur = get_object_or_404(Operateur, pk=operateur_id)
+    if incident.statut == Incident.OUVERT:
+        enregistrer_accuse(incident, operateur)
+    return HttpResponse("Bien reçu.")
 
 
 # ---------------------------------------------------------

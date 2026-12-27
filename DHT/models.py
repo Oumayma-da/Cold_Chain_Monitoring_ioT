@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator
+from django.core.validators import MaxValueValidator, RegexValidator
 from django.db import models
 from django.utils import timezone
 
@@ -88,6 +88,13 @@ class Operateur(models.Model):
     niveau = models.PositiveSmallIntegerField("Niveau", choices=NIVEAUX, unique=True)
     telegram_chat_id = models.CharField("Chat ID Telegram", max_length=50, blank=True,
                                         help_text="Laisse vide si l'opérateur n'utilise pas Telegram.")
+    # Le sujet ntfy sert de mot de passe : il doit être long et difficile à deviner
+    sujet_ntfy = models.CharField(
+        "Sujet ntfy (alerte qui sonne)", max_length=64, blank=True,
+        validators=[RegexValidator(r'^[A-Za-z0-9_-]{16,64}$',
+                                   "16 caractères minimum : lettres, chiffres, - et _ seulement.")],
+        help_text="Le même que dans l'application ntfy du téléphone. Garde-le secret.")
+    derniere_sonnerie = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = "Opérateur"

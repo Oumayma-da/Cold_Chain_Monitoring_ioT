@@ -93,7 +93,7 @@ def traiter_mesure(mesure):
             )
     incident.save()
 
-    # Envoi des alertes (Gmail + Telegram) à chaque opérateur concerné
+    # Envoi des alertes (Gmail, Telegram, mobile) à chaque opérateur concerné
     if not destinataires:
         Evenement.objects.create(
             incident=incident, date=mesure.dt, type=Evenement.ALERTE,
@@ -101,7 +101,7 @@ def traiter_mesure(mesure):
         )
     for operateur in destinataires:
         sujet, texte = message_alerte(incident, operateur, temp, seuil)
-        resultat = notifier_operateur(operateur, sujet, texte)
+        resultat = notifier_operateur(operateur, sujet, texte, incident)
         Evenement.objects.create(
             incident=incident, date=mesure.dt, type=Evenement.ALERTE, operateur=operateur,
             message=f"Alerte pour {operateur} : {resultat}",
@@ -131,7 +131,7 @@ def terminer_incident(incident, mesure, seuil):
             f"Durée de l'incident : {incident.duree_texte} — {incident.compteur} mesure(s) hors limites.\n\n"
             f"Détail de l'incident : {lien_incident(incident)}"
         )
-        resultat = notifier_operateur(operateur, sujet, texte)
+        resultat = notifier_operateur(operateur, sujet, texte, incident)
         Evenement.objects.create(
             incident=incident, date=mesure.dt, type=Evenement.ALERTE, operateur=operateur,
             message=f"Fin d'incident signalée à {operateur} : {resultat}",

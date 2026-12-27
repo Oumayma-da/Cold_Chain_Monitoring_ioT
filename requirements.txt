@@ -10,6 +10,9 @@ reportlab==5.0.1
 # Alertes Telegram
 pyTelegramBotAPI==4.37.1
 
+# Alerte qui sonne (ntfy)
+requests>=2.32,<3
+
 # Mesures du capteur par MQTT
 paho-mqtt>=2.1,<3
 
